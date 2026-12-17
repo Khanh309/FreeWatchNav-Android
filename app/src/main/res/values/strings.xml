@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FreeWatchNav</string>
+    <string name="share_to_nav">Dẫn đường (FreeWatchNav)</string>
+    <string name="notif_listener_label">FreeWatchNav - Đồng bộ Google Maps sang đồng hồ</string>
+</resources>
