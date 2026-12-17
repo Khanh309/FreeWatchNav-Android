@@ -1135,7 +1135,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:gravity="center"
-                android:text="FreeWatchNav v1.0 • Miễn phí 100%\nOpenStreetMap + OSRM • Dành riêng cho Đồng hồ Mi"
+                android:text="FreeWatchNav v1.0 • Miễn phí 100%\nOpenStreetMap + OSRM • Dành riêng cho Đồng hồ Mi\nTác giả: Lê Duy Khánh - voanlaptrinh@gmail.com"
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
