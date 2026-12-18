@@ -149,20 +149,34 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:contentDescription="Xiaomi Smart Band 10"
-                            android:scaleType="centerCrop"
+                            android:scaleType="fitXY"
                             android:src="@drawable/img_mi_watch_nav" />
+
+                        <!-- Safe Top Speed Badge inside Capsule -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="top|center_x"
+                            android:layout_marginTop="12dp"
+                            android:background="#E60066FF"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="2dp"
+                            android:text="34 km/h"
+                            android:textColor="#FFFFFF"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
 
                         <LinearLayout
                             android:id="@+id/llWatchLiveOverlay"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_gravity="bottom"
-                            android:background="#D90F172A"
+                            android:background="#E60F172A"
                             android:gravity="center"
                             android:orientation="vertical"
-                            android:paddingHorizontal="6dp"
-                            android:paddingVertical="10dp"
-                            android:visibility="gone">
+                            android:paddingHorizontal="10dp"
+                            android:paddingTop="6dp"
+                            android:paddingBottom="16dp">
 
                             <TextView
                                 android:id="@+id/tvWatchLiveTitle"
@@ -395,7 +409,8 @@
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Test Band 10"
+                                    android:maxLines="1"
+                                    android:text="Test Band"
                                     android:textColor="@color/text_primary"
                                     android:textSize="13sp"
                                     android:textStyle="bold" />
@@ -520,9 +535,10 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:maxLines="1"
                                 android:text="Đọc chỉ đường"
                                 android:textColor="@color/text_primary"
-                                android:textSize="13sp"
+                                android:textSize="12sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 

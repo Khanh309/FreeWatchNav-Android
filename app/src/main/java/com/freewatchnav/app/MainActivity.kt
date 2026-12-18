@@ -523,7 +523,8 @@ class MainActivity : AppCompatActivity() {
             binding.cardHud.visibility = View.GONE
             binding.cardTripSummary.visibility = View.GONE
             binding.cardMapBottomSheet.visibility = View.VISIBLE
-            binding.llWatchLiveOverlay.visibility = View.GONE
+            binding.tvWatchLiveTitle.text = "⬅️ 150 m"
+            binding.tvWatchLiveSub.text = "Nguyễn Huệ"
             return
         }
 
