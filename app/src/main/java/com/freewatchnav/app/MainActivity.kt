@@ -12,7 +12,9 @@ import android.location.LocationManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.os.PowerManager
+import java.io.File
 import android.provider.Settings
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -239,6 +241,9 @@ class MainActivity : AppCompatActivity() {
         binding.btnOpenMiFitness.setOnClickListener(openMiFitness)
         binding.btnQuickMiFitness.setOnClickListener(openMiFitness)
         binding.cardWatchBadge.setOnClickListener(openMiFitness)
+        binding.btnInstallBandRpk.setOnClickListener {
+            exportAndOpenMiFitnessForRpk()
+        }
         binding.btnNotifPermission.setOnClickListener {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
@@ -342,6 +347,32 @@ class MainActivity : AppCompatActivity() {
         binding.tvBatteryStatus.setTextColor(
             ContextCompat.getColor(this, if (ignoring) R.color.green_badge else R.color.primary)
         )
+    }
+
+    private fun exportAndOpenMiFitnessForRpk() {
+        try {
+            val dir = File(
+                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                "FreeWatchNav"
+            )
+            if (!dir.exists()) dir.mkdirs()
+            val outFile = File(dir, "freewatchnav.rpk")
+            assets.open("freewatchnav.rpk").use { input ->
+                outFile.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+            Toast.makeText(
+                this,
+                "Đã lưu ${outFile.absolutePath}. Trong trình chọn file Mi Fitness chọn FreeWatchNav (.rpk)!",
+                Toast.LENGTH_LONG
+            ).show()
+            packageManager.getLaunchIntentForPackage("com.xiaomi.wearable")?.let {
+                startActivity(it)
+            }
+        } catch (e: Exception) {
+            Toast.makeText(this, "Lỗi chuẩn bị .rpk: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun centerOnUser() {
