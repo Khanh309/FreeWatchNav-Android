@@ -183,7 +183,8 @@ class MainActivity : AppCompatActivity() {
         binding.btnZoomIn.setOnClickListener { binding.mapView.controller.zoomIn() }
         binding.btnZoomOut.setOnClickListener { binding.mapView.controller.zoomOut() }
 
-        binding.chipDriving.setOnClickListener { selectProfile(TravelProfile.DRIVING) }
+        binding.chipMotorbike.setOnClickListener { selectProfile(TravelProfile.MOTORBIKE) }
+        binding.chipCar.setOnClickListener { selectProfile(TravelProfile.CAR) }
         binding.chipCycling.setOnClickListener { selectProfile(TravelProfile.CYCLING) }
         binding.chipWalking.setOnClickListener { selectProfile(TravelProfile.WALKING) }
 
@@ -304,7 +305,8 @@ class MainActivity : AppCompatActivity() {
         val inactiveColor = ContextCompat.getColor(this, R.color.text_secondary)
 
         val map = listOf(
-            TravelProfile.DRIVING to binding.chipDriving,
+            TravelProfile.MOTORBIKE to binding.chipMotorbike,
+            TravelProfile.CAR to binding.chipCar,
             TravelProfile.CYCLING to binding.chipCycling,
             TravelProfile.WALKING to binding.chipWalking
         )

@@ -65,8 +65,9 @@ object OsmRoutingClient {
         destinationName: String
     ): NavRoute? = withContext(Dispatchers.IO) {
         try {
+            val excludeParam = if (profile.excludeMotorway) "&exclude=motorway" else ""
             val url = "https://router.project-osrm.org/route/v1/${profile.osrmProfile}/" +
-                "$startLon,$startLat;$endLon,$endLat?overview=full&geometries=geojson&steps=true"
+                "$startLon,$startLat;$endLon,$endLat?overview=full&geometries=geojson&steps=true$excludeParam"
             val req = Request.Builder()
                 .url(url)
                 .header("User-Agent", "FreeWatchNav/1.0 (Android)")

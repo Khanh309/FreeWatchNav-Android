@@ -2,8 +2,9 @@ package com.freewatchnav.app.model
 
 import org.osmdroid.util.GeoPoint
 
-enum class TravelProfile(val osrmProfile: String, val labelVi: String) {
-    DRIVING("driving", "Xe máy/Ô tô"),
+enum class TravelProfile(val osrmProfile: String, val labelVi: String, val excludeMotorway: Boolean = false) {
+    MOTORBIKE("driving", "Xe máy", excludeMotorway = true),
+    CAR("driving", "Ô tô"),
     CYCLING("cycling", "Xe đạp"),
     WALKING("walking", "Đi bộ")
 }

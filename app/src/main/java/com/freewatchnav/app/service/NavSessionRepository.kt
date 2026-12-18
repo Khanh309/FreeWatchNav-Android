@@ -21,7 +21,7 @@ object NavSessionRepository {
     var isCallerIdRelayEnabled: Boolean = true
 
     @Volatile
-    var selectedProfile: TravelProfile = TravelProfile.DRIVING
+    var selectedProfile: TravelProfile = TravelProfile.MOTORBIKE
 
     @Volatile
     var activeRoute: NavRoute? = null

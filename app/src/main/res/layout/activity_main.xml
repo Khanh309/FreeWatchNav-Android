@@ -303,16 +303,26 @@
                         android:padding="3dp">
 
                         <TextView
-                            android:id="@+id/chipDriving"
+                            android:id="@+id/chipMotorbike"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:background="@drawable/bg_bottom_pill"
                             android:gravity="center"
-                            android:text="Xe máy / Ô tô"
+                            android:text="Xe máy"
                             android:textColor="@color/primary"
-                            android:textSize="12sp"
+                            android:textSize="11sp"
                             android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/chipCar"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:text="Ô tô"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11sp" />
 
                         <TextView
                             android:id="@+id/chipCycling"
@@ -322,7 +332,7 @@
                             android:gravity="center"
                             android:text="Xe đạp"
                             android:textColor="@color/text_secondary"
-                            android:textSize="12sp" />
+                            android:textSize="11sp" />
 
                         <TextView
                             android:id="@+id/chipWalking"
@@ -332,7 +342,7 @@
                             android:gravity="center"
                             android:text="Đi bộ"
                             android:textColor="@color/text_secondary"
-                            android:textSize="12sp" />
+                            android:textSize="11sp" />
                     </LinearLayout>
 
                     <!-- Search Results -->
