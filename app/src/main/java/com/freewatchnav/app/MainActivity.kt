@@ -88,12 +88,6 @@ class MainActivity : AppCompatActivity() {
         } else {
             Toast.makeText(this, "Cần quyền Vị trí để dẫn đường", Toast.LENGTH_LONG).show()
         }
-        val notifGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            grants[Manifest.permission.POST_NOTIFICATIONS] == true
-        } else true
-        if (notifGranted) {
-            sendWatchConnectedPing()
-        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -111,12 +105,6 @@ class MainActivity : AppCompatActivity() {
         observeNavState()
         requestNeededPermissions()
         promptNotificationListenerIfNeeded()
-
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        ) {
-            sendWatchConnectedPing()
-        }
 
         handleIncomingIntent(intent)
     }
