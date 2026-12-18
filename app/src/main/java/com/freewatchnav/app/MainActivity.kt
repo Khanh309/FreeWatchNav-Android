@@ -324,6 +324,18 @@ class MainActivity : AppCompatActivity() {
             ContextCompat.getColor(this, if (notifEnabled) R.color.green_badge else R.color.orange_badge)
         )
 
+        val hasMiFitness = try {
+            packageManager.getPackageInfo("com.xiaomi.wearable", 0)
+            true
+        } catch (_: Exception) {
+            false
+        }
+        val ready = hasMiFitness && notifEnabled
+        binding.btnQuickMiFitness.visibility = if (ready) View.GONE else View.VISIBLE
+        if (!NavSessionRepository.navState.value.isNavigating) {
+            binding.tvWatchStatus.text = if (ready) "Đã kết nối" else "Kết nối Mi Fitness"
+        }
+
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         val ignoring = pm.isIgnoringBatteryOptimizations(packageName)
         binding.tvBatteryStatus.text = if (ignoring) "Đã bật" else "Tối ưu ngay"
