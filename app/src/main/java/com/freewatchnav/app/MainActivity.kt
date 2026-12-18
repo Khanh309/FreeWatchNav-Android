@@ -523,8 +523,7 @@ class MainActivity : AppCompatActivity() {
             binding.cardHud.visibility = View.GONE
             binding.cardTripSummary.visibility = View.GONE
             binding.cardMapBottomSheet.visibility = View.VISIBLE
-            binding.tvWatchLiveTitle.text = "⬅️ 150 m"
-            binding.tvWatchLiveSub.text = "Nguyễn Huệ"
+            binding.llWatchLiveOverlay.visibility = View.GONE
             return
         }
 
@@ -536,6 +535,7 @@ class MainActivity : AppCompatActivity() {
         val remText = WatchRelayManager.formatDistance(state.remainingDistanceMeters)
 
         binding.tvWatchStatus.text = "Đang dẫn"
+        binding.llWatchLiveOverlay.visibility = View.VISIBLE
         binding.tvWatchLiveTitle.text = "${state.arrowEmoji} $distText"
         binding.tvWatchLiveSub.text = state.instruction
 

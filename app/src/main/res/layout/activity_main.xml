@@ -131,52 +131,60 @@
                 android:orientation="horizontal">
 
                 <!-- Tall Capsule Band 10 Preview -->
-                <FrameLayout
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="124dp"
                     android:layout_height="236dp"
-                    android:background="@drawable/bg_band_capsule"
-                    android:clipToOutline="true"
-                    android:padding="4dp">
+                    app:cardBackgroundColor="#0F172A"
+                    app:cardCornerRadius="62dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#1E293B"
+                    app:strokeWidth="5dp">
 
-                    <ImageView
-                        android:id="@+id/ivWatchRender"
+                    <FrameLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="Xiaomi Smart Band 10"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/img_mi_watch_nav" />
+                        android:layout_height="match_parent">
 
-                    <LinearLayout
-                        android:id="@+id/llWatchLiveOverlay"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="bottom"
-                        android:background="#CC0F172A"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:paddingHorizontal="6dp"
-                        android:paddingVertical="8dp">
+                        <ImageView
+                            android:id="@+id/ivWatchRender"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="Xiaomi Smart Band 10"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/img_mi_watch_nav" />
 
-                        <TextView
-                            android:id="@+id/tvWatchLiveTitle"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:id="@+id/llWatchLiveOverlay"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="⬅️ 150 m"
-                            android:textColor="#FACC15"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
+                            android:layout_gravity="bottom"
+                            android:background="#D90F172A"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="10dp"
+                            android:visibility="gone">
 
-                        <TextView
-                            android:id="@+id/tvWatchLiveSub"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="Nguyễn Huệ"
-                            android:textColor="#F8FAFC"
-                            android:textSize="10sp" />
-                    </LinearLayout>
-                </FrameLayout>
+                            <TextView
+                                android:id="@+id/tvWatchLiveTitle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="⬅️ 150 m"
+                                android:textColor="#FACC15"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvWatchLiveSub"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="Nguyễn Huệ"
+                                android:textColor="#F8FAFC"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+                    </FrameLayout>
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- Right 2x2 Grid -->
                 <LinearLayout
