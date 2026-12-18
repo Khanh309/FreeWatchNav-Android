@@ -14,7 +14,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.PowerManager
-import java.io.File
 import android.provider.DocumentsContract
 import android.provider.Settings
 import android.view.View
@@ -45,6 +44,7 @@ import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
+import java.io.File
 import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
@@ -85,9 +85,7 @@ class MainActivity : AppCompatActivity() {
         val fine = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true
         if (fine) {
             enableMapLocationOverlay()
-            binding.tvLocationStatus.text = "Đã cấp quyền GPS • Sẵn sàng"
         } else {
-            binding.tvLocationStatus.text = "Cần quyền truy cập vị trí"
             Toast.makeText(this, "Cần quyền Vị trí để dẫn đường", Toast.LENGTH_LONG).show()
         }
         val notifGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -159,13 +157,10 @@ class MainActivity : AppCompatActivity() {
         binding.mapView.setMultiTouchControls(true)
         binding.mapView.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
         binding.mapView.controller.setZoom(15.0)
-        binding.mapView.controller.setCenter(GeoPoint(10.7769, 106.7009))
+        binding.mapView.controller.setCenter(GeoPoint(21.0285, 105.8542))
 
         if (hasLocationPermission()) {
             enableMapLocationOverlay()
-            binding.tvLocationStatus.text = "Đã cấp quyền GPS • Sẵn sàng"
-        } else {
-            binding.tvLocationStatus.text = "Cần quyền truy cập vị trí"
         }
     }
 
@@ -184,21 +179,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        binding.btnSearch.setOnClickListener { performSearch(binding.etSearch.text.toString(), isMapTab = false) }
-        binding.etSearch.setOnEditorActionListener { _, actionId, _ ->
+        binding.btnMapSearch.setOnClickListener { performSearch(binding.etMapSearch.text.toString()) }
+        binding.etMapSearch.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                performSearch(binding.etSearch.text.toString(), isMapTab = false)
+                performSearch(binding.etMapSearch.text.toString())
                 true
             } else false
         }
 
-        binding.btnMapSearch.setOnClickListener { performSearch(binding.etMapSearch.text.toString(), isMapTab = true) }
-        binding.etMapSearch.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                performSearch(binding.etMapSearch.text.toString(), isMapTab = true)
-                true
-            } else false
-        }
+        binding.poiGas.setOnClickListener { runQuickPoi("Trạm xăng") }
+        binding.poiCharge.setOnClickListener { runQuickPoi("Trạm sạc") }
+        binding.poiCoffee.setOnClickListener { runQuickPoi("Cà phê") }
+        binding.poiHospital.setOnClickListener { runQuickPoi("Bệnh viện") }
 
         binding.btnZoomIn.setOnClickListener { binding.mapView.controller.zoomIn() }
         binding.btnZoomOut.setOnClickListener { binding.mapView.controller.zoomOut() }
@@ -207,11 +199,6 @@ class MainActivity : AppCompatActivity() {
         binding.chipCar.setOnClickListener { selectProfile(TravelProfile.CAR) }
         binding.chipCycling.setOnClickListener { selectProfile(TravelProfile.CYCLING) }
         binding.chipWalking.setOnClickListener { selectProfile(TravelProfile.WALKING) }
-
-        binding.rowMyLocation.setOnClickListener {
-            selectTab(1)
-            centerOnUser()
-        }
 
         binding.fabMyLocation.setOnClickListener { centerOnUser() }
 
@@ -222,10 +209,11 @@ class MainActivity : AppCompatActivity() {
             startService(stopIntent)
         }
 
-        binding.switchHud.setOnCheckedChangeListener { _, isChecked ->
-            isHudEnabled = isChecked
+        binding.cardTileHud.setOnClickListener {
+            isHudEnabled = !isHudEnabled
+            binding.tvTileHudStatus.text = if (isHudEnabled) "Bật" else "Tắt"
             binding.cardHud.visibility =
-                if (isChecked && NavSessionRepository.navState.value.isNavigating) View.VISIBLE else View.GONE
+                if (isHudEnabled && NavSessionRepository.navState.value.isNavigating) View.VISIBLE else View.GONE
         }
 
         binding.switchMapsMirror.isChecked = NavSessionRepository.isGoogleMapsMirrorEnabled
@@ -272,7 +260,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
 
-        val sendTest = View.OnClickListener {
+        binding.cardDeviceTest.setOnClickListener {
             watchRelay.sendTestWatchAlert()
             Toast.makeText(
                 this,
@@ -280,8 +268,6 @@ class MainActivity : AppCompatActivity() {
                 Toast.LENGTH_LONG
             ).show()
         }
-        binding.cardDeviceTest.setOnClickListener(sendTest)
-        binding.btnTestWatch.setOnClickListener(sendTest)
 
         val requestBattery = View.OnClickListener {
             val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -298,28 +284,9 @@ class MainActivity : AppCompatActivity() {
         binding.btnBattery.setOnClickListener(requestBattery)
     }
 
-    private fun promptNotificationListenerIfNeeded() {
-        val enabled = NotificationManagerCompat.getEnabledListenerPackages(this)
-        if (enabled.contains(packageName)) return
-
-        AlertDialog.Builder(this)
-            .setTitle("Cấp quyền đọc thông báo")
-            .setMessage("FreeWatchNav cần quyền đọc thông báo để tự động lấy chỉ đường từ Google Maps đẩy sang Đồng hồ Mi.")
-            .setPositiveButton("Cấp quyền ngay") { _, _ ->
-                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-            }
-            .setNegativeButton("Để sau", null)
-            .show()
-    }
-
-    private fun sendWatchConnectedPing() {
-        watchRelay.relayTurnToWatch(
-            arrowEmoji = "⌚",
-            instruction = "FreeWatchNav đã kết nối",
-            distanceMeters = 0.0,
-            etaText = "Sẵn sàng dẫn đường lên Đồng hồ Mi",
-            force = true
-        )
+    private fun runQuickPoi(query: String) {
+        binding.etMapSearch.setText(query)
+        performSearch(query)
     }
 
     private fun selectProfile(profile: TravelProfile) {
@@ -349,7 +316,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshPermissionBadges() {
         val notifEnabled = NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
-        binding.tvNotifPermStatus.text = if (notifEnabled) "Đã bật" else "Chưa bật"
+        binding.tvNotifPermStatus.text = if (notifEnabled) "Đã bật ›" else "Chưa bật ›"
         binding.tvNotifPermStatus.setTextColor(
             ContextCompat.getColor(this, if (notifEnabled) R.color.green_badge else R.color.orange_badge)
         )
@@ -368,7 +335,7 @@ class MainActivity : AppCompatActivity() {
 
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         val ignoring = pm.isIgnoringBatteryOptimizations(packageName)
-        binding.tvBatteryStatus.text = if (ignoring) "Đã bật" else "Tối ưu ngay"
+        binding.tvBatteryStatus.text = if (ignoring) "Đã bật ›" else "Tối ưu ngay ›"
         binding.tvBatteryStatus.setTextColor(
             ContextCompat.getColor(this, if (ignoring) R.color.green_badge else R.color.primary)
         )
@@ -426,22 +393,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun performSearch(rawQuery: String, isMapTab: Boolean) {
+    private fun performSearch(rawQuery: String) {
         val query = rawQuery.trim()
         if (query.isBlank()) return
 
-        binding.btnSearch.isEnabled = false
         binding.btnMapSearch.isEnabled = false
         lifecycleScope.launch {
             val results = OsmRoutingClient.searchPlace(query)
-            binding.btnSearch.isEnabled = true
             binding.btnMapSearch.isEnabled = true
-            renderSearchResults(results, isMapTab)
+            renderSearchResults(results)
         }
     }
 
-    private fun renderSearchResults(results: List<SearchResult>, isMapTab: Boolean) {
-        val container = if (isMapTab) binding.llMapSearchResults else binding.llSearchResults
+    private fun renderSearchResults(results: List<SearchResult>) {
+        val container = binding.llMapSearchResults
         container.removeAllViews()
         if (results.isEmpty()) {
             container.visibility = View.GONE
@@ -455,7 +420,7 @@ class MainActivity : AppCompatActivity() {
                 text = "📍 ${item.displayName}"
                 setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
                 textSize = 13f
-                setPadding(16, 18, 16, 18)
+                setPadding(14, 14, 14, 14)
                 setBackgroundResource(R.drawable.bg_search_pill)
                 setOnClickListener {
                     container.visibility = View.GONE
@@ -557,13 +522,13 @@ class MainActivity : AppCompatActivity() {
         if (!state.isNavigating) {
             binding.cardHud.visibility = View.GONE
             binding.cardTripSummary.visibility = View.GONE
-            binding.cardMapSearch.visibility = View.VISIBLE
-            binding.llWatchLiveOverlay.visibility = View.GONE
-            binding.tvWatchStatus.text = "Kết nối Mi Fitness"
+            binding.cardMapBottomSheet.visibility = View.VISIBLE
+            binding.tvWatchLiveTitle.text = "⬅️ 150 m"
+            binding.tvWatchLiveSub.text = "Nguyễn Huệ"
             return
         }
 
-        binding.cardMapSearch.visibility = View.GONE
+        binding.cardMapBottomSheet.visibility = View.GONE
         binding.llMapSearchResults.visibility = View.GONE
 
         val distText = WatchRelayManager.formatDistance(state.distanceToTurnMeters)
@@ -571,7 +536,6 @@ class MainActivity : AppCompatActivity() {
         val remText = WatchRelayManager.formatDistance(state.remainingDistanceMeters)
 
         binding.tvWatchStatus.text = "Đang dẫn"
-        binding.llWatchLiveOverlay.visibility = View.VISIBLE
         binding.tvWatchLiveTitle.text = "${state.arrowEmoji} $distText"
         binding.tvWatchLiveSub.text = state.instruction
 
@@ -621,6 +585,30 @@ class MainActivity : AppCompatActivity() {
         if (missing.isNotEmpty()) {
             permissionLauncher.launch(missing.toTypedArray())
         }
+    }
+
+    private fun promptNotificationListenerIfNeeded() {
+        val enabled = NotificationManagerCompat.getEnabledListenerPackages(this)
+        if (enabled.contains(packageName)) return
+
+        AlertDialog.Builder(this)
+            .setTitle("Cấp quyền đọc thông báo")
+            .setMessage("FreeWatchNav cần quyền đọc thông báo để tự động lấy chỉ đường từ Google Maps đẩy sang Đồng hồ Mi.")
+            .setPositiveButton("Cấp quyền ngay") { _, _ ->
+                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            }
+            .setNegativeButton("Để sau", null)
+            .show()
+    }
+
+    private fun sendWatchConnectedPing() {
+        watchRelay.relayTurnToWatch(
+            arrowEmoji = "⌚",
+            instruction = "FreeWatchNav đã kết nối",
+            distanceMeters = 0.0,
+            etaText = "Sẵn sàng dẫn đường lên Đồng hồ Mi",
+            force = true
+        )
     }
 
     override fun onResume() {
