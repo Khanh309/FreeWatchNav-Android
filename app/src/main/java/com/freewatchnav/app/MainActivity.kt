@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.PowerManager
 import java.io.File
+import android.provider.DocumentsContract
 import android.provider.Settings
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -58,6 +59,25 @@ class MainActivity : AppCompatActivity() {
     private var routePolyline: Polyline? = null
     private var destMarker: Marker? = null
     private var isHudEnabled = true
+
+    private val miLogPickerLauncher = registerForActivityResult(
+        object : ActivityResultContracts.OpenDocument() {
+            override fun createIntent(context: Context, input: Array<String>): Intent {
+                return super.createIntent(context, input).apply {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        putExtra(
+                            DocumentsContract.EXTRA_INITIAL_URI,
+                            Uri.parse("content://com.android.externalstorage.documents/document/primary%3AAndroid%2Fdata%2Fcom.xiaomi.wearable%2Ffiles%2Flog")
+                        )
+                    }
+                }
+            }
+        }
+    ) { uri: Uri? ->
+        if (uri != null) {
+            readMiFitnessLogUri(uri)
+        }
+    }
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -245,6 +265,9 @@ class MainActivity : AppCompatActivity() {
         binding.btnInstallBandRpk.setOnClickListener {
             exportAndOpenMiFitnessForRpk()
         }
+        binding.btnPickMiLog.setOnClickListener {
+            miLogPickerLauncher.launch(arrayOf("*/*"))
+        }
         binding.btnNotifPermission.setOnClickListener {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
@@ -349,6 +372,22 @@ class MainActivity : AppCompatActivity() {
         binding.tvBatteryStatus.setTextColor(
             ContextCompat.getColor(this, if (ignoring) R.color.green_badge else R.color.primary)
         )
+    }
+
+    private fun readMiFitnessLogUri(uri: Uri) {
+        try {
+            val content = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
+            val macMatch = Regex("""([0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5})""").find(content)
+            val msg = if (macMatch != null) {
+                "Đã đọc nhật ký Mi Fitness (MAC: ${macMatch.groupValues[1]})"
+            } else {
+                "Đã đọc tệp nhật ký Mi Fitness (${content.length} ký tự)"
+            }
+            binding.tvWatchStatus.text = "Đã đọc log Mi"
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Không đọc được tệp: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun exportAndOpenMiFitnessForRpk() {
