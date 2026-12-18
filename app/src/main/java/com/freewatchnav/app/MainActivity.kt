@@ -235,6 +235,24 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
         val openMiFitness = View.OnClickListener {
+            val hasMi = try {
+                packageManager.getPackageInfo("com.xiaomi.wearable", 0)
+                true
+            } catch (_: Exception) {
+                false
+            }
+            if (hasMi) {
+                miLogPickerLauncher.launch(arrayOf("*/*"))
+            } else {
+                startActivity(
+                    Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("https://play.google.com/store/apps/details?id=com.xiaomi.wearable")
+                    )
+                )
+            }
+        }
+        binding.btnOpenMiFitness.setOnClickListener {
             val launch = packageManager.getLaunchIntentForPackage("com.xiaomi.wearable")
             if (launch != null) {
                 startActivity(launch)
@@ -247,7 +265,6 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
-        binding.btnOpenMiFitness.setOnClickListener(openMiFitness)
         binding.btnQuickMiFitness.setOnClickListener(openMiFitness)
         binding.cardWatchBadge.setOnClickListener(openMiFitness)
         binding.btnInstallBandRpk.setOnClickListener {
