@@ -15,6 +15,12 @@ object NavSessionRepository {
     var isGoogleMapsMirrorEnabled: Boolean = true
 
     @Volatile
+    var isVoiceGuidanceEnabled: Boolean = true
+
+    @Volatile
+    var isCallerIdRelayEnabled: Boolean = true
+
+    @Volatile
     var selectedProfile: TravelProfile = TravelProfile.DRIVING
 
     @Volatile

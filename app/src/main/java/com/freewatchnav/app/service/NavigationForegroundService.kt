@@ -11,6 +11,8 @@ import android.os.Build
 import android.os.IBinder
 import android.os.Looper
 import android.content.pm.ServiceInfo
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import com.freewatchnav.app.model.NavRoute
 import com.freewatchnav.app.model.NavState
 import com.freewatchnav.app.routing.OsmRoutingClient
@@ -36,11 +38,24 @@ class NavigationForegroundService : Service(), LocationListener {
 
     private var currentStepIdx = 0
     private var lastRerouteTimeMs = 0L
+    private var tts: TextToSpeech? = null
+    private var isTtsReady = false
+    private var lastSpokenKey = ""
 
     override fun onCreate() {
         super.onCreate()
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
         watchRelay = WatchRelayManager(this)
+        tts = TextToSpeech(this) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                val res = tts?.setLanguage(Locale("vi", "VN"))
+                isTtsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
+                if (!isTtsReady) {
+                    tts?.language = Locale.getDefault()
+                    isTtsReady = true
+                }
+            }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -190,6 +205,7 @@ class NavigationForegroundService : Service(), LocationListener {
             distanceMeters = distToTurn,
             etaText = "$etaText • $speedKmh km/h"
         )
+        speakTurnIfNeeded(nextTargetStep.instructionVi, distToTurn)
 
         // Check off-route (> 70m from closest route point) and reroute every 15s max
         val minDistToRoute = route.points.minOfOrNull { it.distanceToAsDouble(userPt) } ?: 0.0
@@ -215,11 +231,32 @@ class NavigationForegroundService : Service(), LocationListener {
         }
     }
 
+    private fun speakTurnIfNeeded(instruction: String, distMeters: Double) {
+        if (!NavSessionRepository.isVoiceGuidanceEnabled || !isTtsReady) return
+        val bucket = when {
+            distMeters <= 35 -> "now"
+            distMeters <= 120 -> "near"
+            else -> "far"
+        }
+        val key = "$instruction|$bucket"
+        if (key == lastSpokenKey) return
+        lastSpokenKey = key
+
+        val phrase = when (bucket) {
+            "now" -> instruction
+            "near" -> "Sau ${distMeters.roundToInt()} mét, $instruction"
+            else -> "Đi tiếp ${WatchRelayManager.formatDistance(distMeters)}, rồi $instruction"
+        }
+        tts?.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "nav_tts")
+    }
+
     private fun stopNavigation() {
         try {
             locationManager.removeUpdates(this)
         } catch (_: Exception) {
         }
+        lastSpokenKey = ""
+        tts?.stop()
         watchRelay.clearWatchAlert()
         NavSessionRepository.clear()
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -227,6 +264,7 @@ class NavigationForegroundService : Service(), LocationListener {
     }
 
     override fun onDestroy() {
+        tts?.shutdown()
         scope.cancel()
         super.onDestroy()
     }

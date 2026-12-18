@@ -18,10 +18,29 @@ class MapsNotificationListenerService : NotificationListenerService() {
         watchRelay = WatchRelayManager(this)
     }
 
+    companion object {
+        private val CALL_APP_LABELS = mapOf(
+            "com.zing.zalo" to "Zalo",
+            "com.facebook.orca" to "Messenger",
+            "org.telegram.messenger" to "Telegram",
+            "org.telegram.messenger.web" to "Telegram",
+            "com.viber.voip" to "Viber",
+            "com.whatsapp" to "WhatsApp",
+            "com.whatsapp.w4b" to "WhatsApp"
+        )
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         if (sbn == null) return
+        val pkg = sbn.packageName ?: return
+
+        if (pkg in CALL_APP_LABELS && NavSessionRepository.isCallerIdRelayEnabled) {
+            handleOttCallNotification(pkg, sbn)
+            return
+        }
+
         if (!NavSessionRepository.isGoogleMapsMirrorEnabled) return
-        if (sbn.packageName != "com.google.android.apps.maps") return
+        if (pkg != "com.google.android.apps.maps") return
         if (!sbn.isOngoing) return
 
         val extras = sbn.notification?.extras ?: return
@@ -54,6 +73,32 @@ class MapsNotificationListenerService : NotificationListenerService() {
             instruction = instruction,
             distanceMeters = distanceMeters,
             etaText = eta
+        )
+    }
+
+    private fun handleOttCallNotification(pkg: String, sbn: StatusBarNotification) {
+        val notif = sbn.notification ?: return
+        val extras = notif.extras ?: return
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
+        val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
+        val combined = "$title $text".lowercase()
+
+        val isCall = notif.category == Notification.CATEGORY_CALL ||
+            "cuộc gọi" in combined ||
+            "đang gọi" in combined ||
+            "incoming call" in combined ||
+            "calling" in combined ||
+            "video call" in combined
+
+        if (!isCall || title.isBlank()) return
+
+        val appName = CALL_APP_LABELS[pkg] ?: "Cuộc gọi"
+        watchRelay.relayTurnToWatch(
+            arrowEmoji = "📞",
+            instruction = "$appName: $title",
+            distanceMeters = 0.0,
+            etaText = text.ifBlank { "Cuộc gọi đến" },
+            force = true
         )
     }
 

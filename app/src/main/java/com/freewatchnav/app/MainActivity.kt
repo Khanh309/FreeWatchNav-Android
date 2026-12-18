@@ -210,6 +210,16 @@ class MainActivity : AppCompatActivity() {
             NavSessionRepository.isGoogleMapsMirrorEnabled = isChecked
         }
 
+        binding.switchVoice.isChecked = NavSessionRepository.isVoiceGuidanceEnabled
+        binding.switchVoice.setOnCheckedChangeListener { _, isChecked ->
+            NavSessionRepository.isVoiceGuidanceEnabled = isChecked
+        }
+
+        binding.switchCallerId.isChecked = NavSessionRepository.isCallerIdRelayEnabled
+        binding.switchCallerId.setOnCheckedChangeListener { _, isChecked ->
+            NavSessionRepository.isCallerIdRelayEnabled = isChecked
+        }
+
         binding.btnHeaderBell.setOnClickListener {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
