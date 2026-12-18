@@ -223,7 +223,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnHeaderBell.setOnClickListener {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
-        binding.btnOpenMiFitness.setOnClickListener {
+        val openMiFitness = View.OnClickListener {
             val launch = packageManager.getLaunchIntentForPackage("com.xiaomi.wearable")
             if (launch != null) {
                 startActivity(launch)
@@ -236,6 +236,9 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
+        binding.btnOpenMiFitness.setOnClickListener(openMiFitness)
+        binding.btnQuickMiFitness.setOnClickListener(openMiFitness)
+        binding.cardWatchBadge.setOnClickListener(openMiFitness)
         binding.btnNotifPermission.setOnClickListener {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
@@ -472,7 +475,7 @@ class MainActivity : AppCompatActivity() {
             binding.cardTripSummary.visibility = View.GONE
             binding.cardMapSearch.visibility = View.VISIBLE
             binding.llWatchLiveOverlay.visibility = View.GONE
-            binding.tvWatchStatus.text = "Sẵn sàng"
+            binding.tvWatchStatus.text = "Kết nối Mi Fitness"
             return
         }
 
